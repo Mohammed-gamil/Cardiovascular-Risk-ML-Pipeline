@@ -1,0 +1,234 @@
+# Ngrok Setup and Deployment Instructions
+# Author: Noury
+# Date: August 23, 2025
+
+## 🚀 Heart Disease Prediction App Deployment with Ngrok
+
+### Prerequisites
+1. Python 3.7+ installed
+2. Ngrok account (free at https://ngrok.com/)
+3. All project dependencies installed
+
+### Step 1: Install Required Packages
+```bash
+pip install streamlit
+pip install pyngrok
+```
+
+### Step 2: Install and Setup Ngrok
+
+#### Option A: Download Ngrok Manually
+1. Go to https://ngrok.com/download
+2. Download for your operating system
+3. Extract to a folder in your PATH
+4. Get your authtoken from https://dashboard.ngrok.com/get-started/your-authtoken
+5. Run: `ngrok authtoken YOUR_AUTH_TOKEN`
+
+#### Option B: Install via Package Manager (Windows)
+```bash
+# Using Chocolatey
+choco install ngrok
+
+# Or using Scoop
+scoop bucket add extras
+scoop install ngrok
+```
+
+#### Option C: Install via pip (using pyngrok)
+```bash
+pip install pyngrok
+```
+
+### Step 3: Run the Streamlit App Locally
+
+#### Navigate to the UI directory:
+```bash
+cd ui
+```
+
+#### Run the Streamlit app:
+```bash
+streamlit run app.py
+```
+
+The app will be available at: http://localhost:8501
+
+### Step 4: Deploy with Ngrok
+
+#### Option 1: Using Ngrok CLI (Recommended)
+Open a new terminal/command prompt and run:
+```bash
+ngrok http 8501
+```
+
+#### Option 2: Using Python Script
+Create a deployment script (deploy.py):
+
+```python
+from pyngrok import ngrok
+import subprocess
+import time
+
+# Start ngrok tunnel
+public_url = ngrok.connect(8501)
+print(f"🌐 Public URL: {public_url}")
+print(f"📱 Share this link: {public_url}")
+
+# Keep the tunnel open
+try:
+    # Start Streamlit app
+    subprocess.Popen(["streamlit", "run", "app.py"])
+    print("🚀 Streamlit app started!")
+    print("👀 Monitor the tunnel at: http://127.0.0.1:4040")
+    
+    # Keep running
+    input("Press Enter to stop the tunnel...")
+finally:
+    ngrok.disconnect(public_url)
+    print("🛑 Tunnel closed")
+```
+
+Then run:
+```bash
+python deploy.py
+```
+
+### Step 5: Access Your App
+
+1. **Local Access:** http://localhost:8501
+2. **Public Access:** The ngrok URL (e.g., https://abcd1234.ngrok.io)
+3. **Ngrok Dashboard:** http://127.0.0.1:4040 (to monitor traffic)
+
+### Sample Ngrok Output:
+```
+ngrok by @inconshreveable
+
+Session Status                online
+Account                       your-email@example.com
+Version                       2.3.40
+Region                        United States (us)
+Web Interface                 http://127.0.0.1:4040
+Forwarding                    https://abcd1234.ngrok.io -> http://localhost:8501
+Forwarding                    http://abcd1234.ngrok.io -> http://localhost:8501
+
+Connections                   ttl     opn     rt1     rt5     p50     p90
+                              0       0       0.00    0.00    0.00    0.00
+```
+
+### 🔗 Sharing Your App
+
+**Public Link Format:** https://[random-id].ngrok.io
+
+**Example Links:**
+- https://heart-disease-pred-abc123.ngrok.io
+- https://5f8a2b1c.ngrok.io
+
+### 📱 Features Available via Public Link:
+
+1. **🏥 Heart Disease Prediction**
+   - Interactive form for patient data input
+   - Real-time risk assessment
+   - Confidence scores and visualization
+
+2. **📊 Data Insights Dashboard**
+   - Interactive data visualizations
+   - Population trends analysis
+   - Feature correlation matrices
+
+3. **ℹ️ Model Information**
+   - Model performance metrics
+   - Feature importance details
+   - Training methodology
+
+### 🛡️ Security Considerations:
+
+1. **Free Ngrok Limitations:**
+   - Tunnel expires after 2 hours
+   - Random URL each time
+   - Limited connections
+
+2. **Paid Ngrok Benefits:**
+   - Custom subdomains
+   - Persistent URLs
+   - Higher connection limits
+   - Basic authentication
+
+### 🔧 Troubleshooting:
+
+#### Common Issues:
+1. **Port Already in Use:**
+   ```bash
+   netstat -ano | findstr :8501
+   taskkill /PID <PID> /F
+   ```
+
+2. **Ngrok Authentication Error:**
+   ```bash
+   ngrok authtoken YOUR_AUTH_TOKEN
+   ```
+
+3. **Model Loading Error:**
+   - Check if model files exist in ../models/
+   - Verify file paths in app.py
+
+4. **Dependencies Missing:**
+   ```bash
+   pip install -r ../requirements.txt
+   ```
+
+### 📊 Usage Analytics:
+Monitor your app usage at: http://127.0.0.1:4040
+
+### 🚀 Advanced Deployment Options:
+
+#### 1. Custom Domain (Paid Ngrok):
+```bash
+ngrok http 8501 -subdomain=heart-disease-pred
+```
+
+#### 2. Basic Authentication:
+```bash
+ngrok http 8501 -auth "username:password"
+```
+
+#### 3. Multiple Tunnels:
+```yaml
+# ngrok.yml
+version: "2"
+authtoken: YOUR_AUTH_TOKEN
+tunnels:
+  heart-app:
+    addr: 8501
+    proto: http
+    subdomain: heart-disease-pred
+```
+
+Then run:
+```bash
+ngrok start heart-app
+```
+
+### 📝 Sample Demo URLs:
+
+**Example Public URLs for sharing:**
+- Main App: https://heart-disease-prediction.ngrok.io
+- Direct Prediction: https://heart-disease-prediction.ngrok.io/?page=prediction
+- Data Insights: https://heart-disease-prediction.ngrok.io/?page=insights
+
+### 🎯 Final Checklist:
+
+- [ ] Streamlit app runs locally on port 8501
+- [ ] Ngrok installed and authenticated
+- [ ] Public tunnel created successfully
+- [ ] App accessible via ngrok URL
+- [ ] All features working (prediction, visualization, model info)
+- [ ] Public URL shared with intended users
+
+### 📞 Support:
+
+**Created by Noury**
+For issues or questions regarding the Heart Disease Prediction App deployment.
+
+---
+
+**Note:** Remember that ngrok free tier has limitations. For production use, consider upgrading to a paid plan or using cloud deployment services like Heroku, Streamlit Cloud, or AWS.
